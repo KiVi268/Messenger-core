@@ -1,0 +1,17 @@
+[package]
+name = "kivi-calendar"
+description = "Календарь KiVi Messenger: события, повторения с часовыми поясами, занятость, порядок изменений (ADR-0019)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+chrono-tz.workspace = true
+thiserror.workspace = true

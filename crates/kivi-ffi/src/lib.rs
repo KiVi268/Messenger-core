@@ -12,6 +12,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use kivi_crypto as crypto;
 
+mod calendar;
+pub use calendar::*;
+
 uniffi::setup_scaffolding!();
 
 /// Ошибки ядра. На Kotlin/Swift приходят как исключения с текстом.

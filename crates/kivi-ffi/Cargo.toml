@@ -16,6 +16,8 @@ crate-type = ["cdylib", "staticlib", "lib"]
 name = "kivi_ffi"
 
 [dependencies]
+chrono.workspace = true
+kivi-calendar.workspace = true
 kivi-crypto.workspace = true
 thiserror.workspace = true
 uniffi.workspace = true

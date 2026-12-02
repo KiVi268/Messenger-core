@@ -10,6 +10,7 @@
 
 ```
 crates/
+├── kivi-calendar/    Календарь (ADR-0019): события, повторения с часовыми поясами, занятость, порядок изменений
 ├── kivi-crypto/      Ядро: ключи устройства, сессии Signal Protocol (PQXDH), шифрование
 ├── kivi-ffi/         Тонкий FFI-слой (UniFFI) → Kotlin / Swift
 └── uniffi-bindgen/   Генератор биндингов
@@ -56,6 +57,24 @@ crates/
 | `encrypt_provision(qr_public_key, plaintext)` | Основное устройство: зашифровать `ProvisionMessage` на ключ из QR → поля `ProvisionEnvelope` (X25519 → HKDF-SHA256 → AES-256-GCM, messenger-protocol README, «Привязка устройства») |
 | `decrypt_provision(qr_private_key, envelope)` | Новое устройство: расшифровать `ProvisionEnvelope`; подменённый конверт — `Malformed` |
 | `unidentified_access_key(profile_key)` | UAK (16 байт) = `HMAC-SHA256(profile_key, "KiVi unidentified access key v1")[0..16]` — для `RegisterRequest` и запросов sealed sender к собеседнику |
+
+## Календарь
+
+Крейт `kivi-calendar` (ADR-0019 в Messenger-KiVi): чистые функции над событиями, хранение — на платформе. Записи повторяют `kivi.content.v1.CalendarEvent` (messenger-protocol, `calendar.proto`) поле в поле; в Kotlin/Swift — `CalEvent`, `CalRecurrence` и т. д. База часовых поясов IANA — внутри библиотеки (`chrono-tz`), от tzdata платформы не зависит.
+
+| Функция | Для чего |
+|---------|----------|
+| `calendar_validate_event(event)` | Проверка по правилам `calendar.proto`; недействительное — `Malformed` с причиной |
+| `calendar_expand(events, from_ms, to_ms, viewer_time_zone)` | Экземпляры в окне: повторения (RRULE-подмножество), `exdates`, изменённые и удалённые экземпляры. Время события — местное в его поясе: «10:00 по Берлину» остаётся 10:00 после перехода на летнее время. Несуществующее время (перевод вперёд) — со смещением до перехода, как в RFC 5545; неоднозначное — первое |
+| `calendar_reminders(events, from_ms, to_ms, viewer_time_zone)` | Напоминания, которые срабатывают в окне |
+| `calendar_free_busy_window(now_ms, owner_time_zone)` | Окно занятости: понедельник текущей недели + 8 недель |
+| `calendar_free_busy(events, window, owner_time_zone)` | Занятость для ограниченного доступа: слитые интервалы, границы наружу до 15 минут. События на весь день и без длительности не занимают времени |
+| `calendar_version_step(known, incoming)` | `Apply`, `Stale` (повтор) или `Gap` (нужен снимок) |
+| `calendar_check_participant_change(sender, level, existing, series_master, change)` | Проверка изменения участника на основном устройстве владельца: `null` — принять, иначе причина отказа |
+| `calendar_prepare_owner_edit(existing, edited, owner)` | Правка владельцем: автор прежний, `last_editor` — владелец, `notify_author` — уведомить автора |
+| `calendar_redact_for_participant(event, share_imported_details)` | Копия для участника: без напоминаний, импортированное — без деталей |
+| `calendar_exclude_occurrence(event, recurrence_id)` | «Только это»: экземпляр в `exdates` |
+| `calendar_split_series(event, recurrence_id, new_event_id)` | «Это и следующие»: серия до экземпляра (`head`, `null` — ничего не осталось) и новая серия с него (`tail`) |
 
 ## Хранение состояния
 
