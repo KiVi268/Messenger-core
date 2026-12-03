@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/kivi-crypto", "crates/kivi-ffi", "crates/uniffi-bindgen"]
+members = ["crates/kivi-calendar", "crates/kivi-crypto", "crates/kivi-ffi", "crates/uniffi-bindgen"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,6 +11,7 @@ repository = "https://github.com/KiVi268/Messenger-core"
 publish = false
 
 [workspace.dependencies]
+kivi-calendar = { path = "crates/kivi-calendar" }
 kivi-crypto = { path = "crates/kivi-crypto" }
 
 # libsignal не публикуется на crates.io — подключаем по тегу релиза.
@@ -18,6 +19,9 @@ libsignal-protocol = { git = "https://github.com/signalapp/libsignal", tag = "v0
 
 aes-gcm = "0.11"
 async-trait = "0.1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+# База часовых поясов IANA внутри библиотеки: не зависим от tzdata платформы.
+chrono-tz = { version = "0.10", default-features = false, features = ["std"] }
 futures-util = "0.3"
 hkdf = "0.13"
 hmac = "0.13"
